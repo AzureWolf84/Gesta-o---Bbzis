@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Aplicativo PWA offline-first para monitoramento pré-natal de pressão arterial, glicemia capilar e peso.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GestaçãoCare">
+  <title>GestaçãoCare — Monitoramento Pré-Natal</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 50s-16-9.5-16-22c0-5.5 4.3-9.8 9.6-9.8 3.3 0 5.1 1.8 6.4 3.6 1.3-1.8 3.1-3.6 6.4-3.6 5.3 0 9.6 4.3 9.6 9.8 0 12.5-16 22-16 22z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f766e'/%3E%3Cpath d='M90 140s-44-27-44-62c0-15.5 12-27.5 27-27.5 9.2 0 14.2 5 17 10 2.8-5 7.8-10 17-10 15 0 27 12 27 27.5 0 35-44 62-44 62z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0f766e"></rect>
+          <path d="M16 25s-8-4.8-8-11c0-2.8 2.1-5 4.8-5 1.7 0 2.6.9 3.2 1.8.6-.9 1.5-1.8 3.2-1.8 2.7 0 4.8 2.2 4.8 5 0 6.2-8 11-8 11z" fill="#ffffff"></path>
+          <path d="M11.5 14.5h2.2l1.1-2.4 1.8 4.6 1.3-2.2h2.6" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <h1 class="brand-title">GestaçãoCare</h1>
+          <p class="brand-subtitle">Acompanhamento Pré-Natal SBD / FEBRASGO</p>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <span id="network-badge" class="status-pill status-online" role="status" aria-live="polite">Online</span>
+        <span id="storage-badge" class="status-pill status-db" title="Motor de persistência local">IndexedDB</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav no-print" aria-label="Navegação principal">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" data-tab="registro" aria-selected="true">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Registro Diário</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="dashboard" aria-selected="false">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16l4-4 4 4 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="historico" aria-selected="false">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Histórico &amp; PDF</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="config" aria-selected="false">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Backup &amp; Metas</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="app-container no-print">
+    <!-- ABA 1: REGISTRO DIÁRIO CONSOLIDADO -->
+    <section id="view-registro" class="tab-view active" aria-labelledby="tab-registro-heading">
+      <div class="date-toolbar card">
+        <div class="date-toolbar-top">
+          <div>
+            <h2 id="tab-registro-heading" class="section-title">Registro Consolidado do Dia</h2>
+            <p id="record-meta-info" class="meta-caption">Novo registro diário — preenchimento livre por etapa</p>
+          </div>
+          <span id="day-completion-badge" class="completion-pill">0/6 campos</span>
+        </div>
+
+        <div class="date-controls">
+          <button type="button" id="btn-prev-day" class="btn btn-outline btn-icon" title="Dia anterior" aria-label="Dia anterior">&larr;</button>
+          <input type="date" id="record-date" class="date-input" aria-label="Data do registro">
+          <button type="button" id="btn-next-day" class="btn btn-outline btn-icon" title="Próximo dia" aria-label="Próximo dia">&rarr;</button>
+          <div class="quick-date-group">
+            <button type="button" id="btn-yesterday" class="btn btn-soft">Ontem</button>
+            <button type="button" id="btn-today" class="btn btn-soft">Hoje</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER DE ALERTA CRÍTICO OBSTÉTRICO (PA >= 160/110) -->
+      <div id="critical-bp-banner" class="critical-banner hidden" role="alert" aria-live="assertive">
+        <div class="critical-banner-icon" aria-hidden="true">!</div>
+        <div class="critical-banner-content">
+          <strong id="critical-bp-title">Atenção Obstétrica Imediata: Pressão Arterial em Nível Crítico (&ge; 160/110 mmHg)</strong>
+          <p>Pelas diretrizes da FEBRASGO, valores elevados neste patamar na gestação exigem contato imediato com o obstetra ou avaliação em pronto-atendimento obstétrico, especialmente se acompanhados de dor de cabeça, alterações visuais ou dor epigástrica.</p>
+        </div>
+      </div>
+
+      <!-- MENSAGENS DE VALIDAÇÃO / FEEDBACK -->
+      <div id="form-feedback" class="feedback-box hidden" role="status" aria-live="polite"></div>
+
+      <form id="daily-record-form" novalidate>
+        <!-- CARD 1: SINAIS VITAIS E PESO -->
+        <article class="card form-section-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Sinais Vitais e Peso</h3>
+              <p class="card-subtitle">Aferição de pressão arterial e peso corporal do dia</p>
+            </div>
+            <span id="badge-bp" class="clinical-badge badge-neutral">PA não registrada</span>
+          </div>
+
+          <div class="fields-grid vitals-grid">
+            <div class="field-group">
+              <label for="bp-systolic" class="field-label">
+                Pressão Sistólica (Máxima)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input
+                type="number"
+                id="bp-systolic"
+                name="bpSystolic"
+                class="field-input"
+                inputmode="numeric"
+                min="60"
+                max="260"
+                step="1"
+                placeholder="Ex.: 115"
+              >
+              <small id="hint-bp-sys" class="field-hint">Meta gestacional: &lt; 120 mmHg (Alerta &ge; 140)</small>
+            </div>
+
+            <div class="field-group">
+              <label for="bp-diastolic" class="field-label">
+                Pressão Diastólica (Mínima)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input
+                type="number"
+                id="bp-diastolic"
+                name="bpDiastolic"
+                class="field-input"
+                inputmode="numeric"
+                min="30"
+                max="160"
+                step="1"
+                placeholder="Ex.: 75"
+              >
+              <small id="hint-bp-dia" class="field-hint">Meta gestacional: &lt; 80 mmHg (Alerta &ge; 90)</small>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="weight-kg" class="field-label">
+                  Peso Corporal
+                  <span class="unit-tag">kg</span>
+                </label>
+                <span id="badge-weight" class="clinical-badge badge-neutral">Não registrado</span>
+              </div>
+              <input
+                type="number"
+                id="weight-kg"
+                name="weightKg"
+                class="field-input"
+                inputmode="decimal"
+                min="30"
+                max="250"
+                step="0.1"
+                placeholder="Ex.: 68.5"
+              >
+              <small class="field-hint">Precisão de até 1 casa decimal (30,0 a 250,0 kg)</small>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: PERFIL GLICÊMICO DIÁRIO (SBD / FEBRASGO 1H) -->
+        <article class="card form-section-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Perfil Glicêmico Capilar</h3>
+              <p id="subtitle-glucose-card" class="card-subtitle">Protocolo SBD/FEBRASGO: Jejum (&lt; 95 mg/dL) e 1 hora pós-refeição (&lt; 140 mg/dL)</p>
+            </div>
+          </div>
+
+          <div class="fields-grid glucose-grid">
+            <!-- Jejum -->
+            <div class="field-group glucose-card">
+              <div class="label-row">
+                <label for="glucose-fasting" class="field-label">
+                  Jejum
+                  <span class="unit-tag">mg/dL</span>
+                </label>
+                <span id="badge-fasting" class="clinical-badge badge-neutral">Pendente</span>
+              </div>
+              <input
+                type="number"
+                id="glucose-fasting"
+                name="glucoseFasting"
+                class="field-input"
+                inputmode="numeric"
+                min="20"
+                max="600"
+                step="1"
+                placeholder="Ex.: 86"
+              >
+              <small id="hint-fasting" class="field-hint">Alvo: 65 a 94 mg/dL</small>
+            </div>
+
+            <!-- Pós-Café 1h -->
+            <div class="field-group glucose-card">
+              <div class="label-row">
+                <label for="glucose-breakfast" class="field-label">
+                  Pós-Café (1h)
+                  <span class="unit-tag">mg/dL</span>
+                </label>
+                <span id="badge-breakfast" class="clinical-badge badge-neutral">Pendente</span>
+              </div>
+              <input
+                type="number"
+                id="glucose-breakfast"
+                name="glucosePostBreakfast"
+                class="field-input"
+                inputmode="numeric"
+                min="20"
+                max="600"
+                step="1"
+                placeholder="Ex.: 124"
+              >
+              <small id="hint-breakfast" class="field-hint">1h após início • Alvo: 65 a 139 mg/dL</small>
+            </div>
+
+            <!-- Pós-Almoço 1h -->
+            <div class="field-group glucose-card">
+              <div class="label-row">
+                <label for="glucose-lunch" class="field-label">
+                  Pós-Almoço (1h)
+                  <span class="unit-tag">mg/dL</span>
+                </label>
+                <span id="badge-lunch" class="clinical-badge badge-neutral">Pendente</span>
+              </div>
+              <input
+                type="number"
+                id="glucose-lunch"
+                name="glucosePostLunch"
+                class="field-input"
+                inputmode="numeric"
+                min="20"
+                max="600"
+                step="1"
+                placeholder="Ex.: 131"
+              >
+              <small id="hint-lunch" class="field-hint">1h após início • Alvo: 65 a 139 mg/dL</small>
+            </div>
+
+            <!-- Pós-Janta 1h -->
+            <div class="field-group glucose-card">
+              <div class="label-row">
+                <label for="glucose-dinner" class="field-label">
+                  Pós-Janta (1h)
+                  <span class="unit-tag">mg/dL</span>
+                </label>
+                <span id="badge-dinner" class="clinical-badge badge-neutral">Pendente</span>
+              </div>
+              <input
+                type="number"
+                id="glucose-dinner"
+                name="glucosePostDinner"
+                class="field-input"
+                inputmode="numeric"
+                min="20"
+                max="600"
+                step="1"
+                placeholder="Ex.: 118"
+              >
+              <small id="hint-dinner" class="field-hint">1h após início • Alvo: 65 a 139 mg/dL</small>
+            </div>
+          </div>
+        </article>
+
+        <!-- BARRA DE AÇÕES -->
+        <div class="form-actions">
+          <button type="submit" id="btn-save-record" class="btn btn-primary btn-lg">
+            Salvar Registro do Dia
+          </button>
+          <button type="button" id="btn-clear-form" class="btn btn-outline">
+            Limpar Campos na Tela
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ABA 2: DASHBOARD & CURVAS EVOLUTIVAS -->
+    <section id="view-dashboard" class="tab-view" aria-labelledby="tab-dashboard-heading" hidden>
+      <div class="card filter-toolbar">
+        <div>
+          <h2 id="tab-dashboard-heading" class="section-title">Dashboard &amp; Curvas Evolutivas</h2>
+          <p id="dashboard-period-caption" class="meta-caption">Análise estatística e evolução temporal das medições</p>
+        </div>
+        <div class="period-pills" role="group" aria-label="Filtro de período do dashboard">
+          <button type="button" class="btn btn-filter" data-dash-period="7">7 dias</button>
+          <button type="button" class="btn btn-filter" data-dash-period="15">15 dias</button>
+          <button type="button" class="btn btn-filter active" data-dash-period="30">30 dias</button>
+          <button type="button" class="btn btn-filter" data-dash-period="all">Tudo</button>
+        </div>
+      </div>
+
+      <div id="dashboard-empty-state" class="card empty-state-card hidden">
+        <p class="empty-state-title">Nenhum registro encontrado no período selecionado</p>
+        <p class="meta-caption">Adicione medições na aba <strong>Registro Diário</strong> ou amplie o filtro para <strong>Tudo</strong> para visualizar os indicadores e gráficos.</p>
+      </div>
+
+      <div id="dashboard-content">
+        <!-- GRID DE KPIS -->
+        <div class="kpi-grid">
+          <article class="card kpi-card">
+            <span class="kpi-label">Média Jejum</span>
+            <strong id="kpi-avg-fasting" class="kpi-value">--</strong>
+            <span id="kpi-badge-fasting" class="clinical-badge badge-neutral">Sem dados</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Média Pós-Prandial (1h)</span>
+            <strong id="kpi-avg-post" class="kpi-value">--</strong>
+            <span id="kpi-badge-post" class="clinical-badge badge-neutral">Sem dados</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Glicemias na Meta</span>
+            <strong id="kpi-glucose-target-pct" class="kpi-value">--</strong>
+            <span id="kpi-glucose-target-detail" class="kpi-sub">0 de 0 medições</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Média Pressão Arterial</span>
+            <strong id="kpi-avg-bp" class="kpi-value">--</strong>
+            <span id="kpi-badge-bp" class="clinical-badge badge-neutral">Sem dados</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Evolução de Peso</span>
+            <strong id="kpi-weight-latest" class="kpi-value">--</strong>
+            <span id="kpi-weight-delta" class="kpi-sub">Variação: --</span>
+          </article>
+        </div>
+
+        <!-- GRÁFICO 1: CURVA GLICÊMICA -->
+        <article class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="card-title">Curva Glicêmica Capilar (mg/dL)</h3>
+              <p id="chart-glucose-subtitle" class="card-subtitle">Evolução diária por período alimentar com linhas de corte SBD (Jejum 95 / Pós 140)</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#0f766e"></i>Jejum</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#2563eb"></i>Pós-Café</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#d97706"></i>Pós-Almoço</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#7c3aed"></i>Pós-Janta</span>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="chart-glucose" aria-label="Gráfico de evolução da glicemia capilar"></canvas>
+          </div>
+        </article>
+
+        <!-- GRÁFICO 2: PRESSÃO ARTERIAL -->
+        <article class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="card-title">Curva de Pressão Arterial (mmHg)</h3>
+              <p id="chart-bp-subtitle" class="card-subtitle">Sistólica (PAS) e Diastólica (PAD) com limiares FEBRASGO (140 / 90 mmHg)</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#dc2626"></i>Sistólica (PAS)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#0284c7"></i>Diastólica (PAD)</span>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="chart-bp" aria-label="Gráfico de evolução da pressão arterial"></canvas>
+          </div>
+        </article>
+
+        <!-- GRÁFICO 3: EVOLUÇÃO PONDERAL -->
+        <article class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="card-title">Evolução Ponderal (kg)</h3>
+              <p class="card-subtitle">Acompanhamento do peso corporal registrado ao longo da gestação</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#059669"></i>Peso (kg)</span>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="chart-weight" aria-label="Gráfico de evolução do peso corporal"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ABA 3: HISTÓRICO & RELATÓRIO PDF -->
+    <section id="view-historico" class="tab-view" aria-labelledby="tab-historico-heading" hidden>
+      <div class="card filter-toolbar">
+        <div>
+          <h2 id="tab-historico-heading" class="section-title">Histórico Cronológico &amp; Relatório PDF</h2>
+          <p id="history-period-caption" class="meta-caption">Exibindo registros salvos localmente</p>
+        </div>
+
+        <div class="history-toolbar-actions">
+          <div class="period-pills" role="group" aria-label="Filtro de período do histórico">
+            <button type="button" class="btn btn-filter" data-hist-period="7">7 dias</button>
+            <button type="button" class="btn btn-filter" data-hist-period="15">15 dias</button>
+            <button type="button" class="btn btn-filter active" data-hist-period="30">30 dias</button>
+            <button type="button" class="btn btn-filter" data-hist-period="all">Tudo</button>
+          </div>
+          <button type="button" id="btn-print-pdf" class="btn btn-primary">
+            Gerar Relatório PDF (A4)
+          </button>
+        </div>
+      </div>
+
+      <div id="history-feedback" class="feedback-box hidden" role="status" aria-live="polite"></div>
+
+      <div id="history-empty-state" class="card empty-state-card hidden">
+        <p class="empty-state-title">Nenhum registro neste intervalo</p>
+        <p class="meta-caption">Altere o filtro de período acima ou registre novas medições na primeira aba.</p>
+      </div>
+
+      <div id="history-table-card" class="card table-card">
+        <div class="table-responsive">
+          <table class="data-table" aria-label="Tabela histórica de monitoramento pré-natal">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>PA (mmHg)</th>
+                <th>Peso</th>
+                <th>Jejum</th>
+                <th>Pós-Café 1h</th>
+                <th>Pós-Almoço 1h</th>
+                <th>Pós-Janta 1h</th>
+                <th class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          Valores destacados em vermelho/amarelo indicam medições fora dos alvos SBD/FEBRASGO configurados. Para salvar em PDF no celular, toque em <strong>Gerar Relatório PDF (A4)</strong> e escolha <em>Salvar como PDF</em> no diálogo de impressão.
+        </p>
+      </div>
+    </section>
+
+    <!-- ABA 4: BACKUP & METAS CLÍNICAS (ETAPA 3) -->
+    <section id="view-config" class="tab-view" aria-labelledby="tab-config-heading" hidden>
+      <div id="config-feedback" class="feedback-box hidden" role="status" aria-live="polite"></div>
+
+      <!-- CARD 1: PORTABILIDADE & BACKUP JSON -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="tab-config-heading" class="card-title">Backup e Transferência entre Dispositivos (JSON)</h2>
+            <p class="card-subtitle">Exporte os dados do celular da gestante e importe no seu dispositivo (ou guarde como cópia de segurança)</p>
+          </div>
+          <span id="config-total-records-badge" class="completion-pill">0 dias salvos</span>
+        </div>
+
+        <div class="backup-actions-row">
+          <button type="button" id="btn-export-json" class="btn btn-primary">
+            Exportar Backup (.json)
+          </button>
+
+          <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+          <button type="button" id="btn-trigger-import" class="btn btn-outline">
+            Importar Backup (.json)
+          </button>
+        </div>
+
+        <!-- PAINEL DE CONFIRMAÇÃO DE IMPORTAÇÃO -->
+        <div id="import-preview-panel" class="import-preview-box hidden">
+          <strong id="import-preview-title" class="import-preview-heading">Arquivo validado</strong>
+          <p id="import-preview-details" class="meta-caption"></p>
+          <div class="import-mode-buttons">
+            <button type="button" id="btn-import-merge" class="btn btn-primary btn-sm">
+              Mesclar Dados (Recomendado)
+            </button>
+            <button type="button" id="btn-import-replace" class="btn btn-danger btn-sm">
+              Substituir Base Completa
+            </button>
+            <button type="button" id="btn-import-cancel" class="btn btn-outline btn-sm">
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <div class="storage-health-bar">
+          <div>
+            <strong class="storage-health-title">Proteção de Armazenamento Local:</strong>
+            <span id="persist-status-text" class="meta-caption">Verificando política do navegador...</span>
+          </div>
+          <button type="button" id="btn-request-persist" class="btn btn-soft btn-sm hidden">
+            Fixar Armazenamento
+          </button>
+        </div>
+      </article>
+
+      <!-- CARD 2: CALIBRAÇÃO DE METAS CLÍNICAS SBD / FEBRASGO -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Metas Clínicas Obstétricas (SBD / FEBRASGO)</h3>
+            <p class="card-subtitle">Personalize os limites apenas se o obstetra ou endocrinologista orientar metas individualizadas</p>
+          </div>
+        </div>
+
+        <form id="thresholds-form" novalidate>
+          <div class="fields-grid thresholds-grid">
+            <div class="field-group">
+              <label for="cfg-hypo-max" class="field-label">
+                Limite Hipoglicemia (até)
+                <span class="unit-tag">mg/dL</span>
+              </label>
+              <input type="number" id="cfg-hypo-max" class="field-input" min="40" max="80" step="1" required>
+              <small class="field-hint">Padrão: 64 (alerta abaixo de 65 mg/dL)</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-fasting-max" class="field-label">
+                Meta Máxima Jejum
+                <span class="unit-tag">mg/dL</span>
+              </label>
+              <input type="number" id="cfg-fasting-max" class="field-input" min="70" max="130" step="1" required>
+              <small class="field-hint">Padrão SBD: 94 (normal até 94 mg/dL)</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-post-max" class="field-label">
+                Meta Máxima Pós-Refeição (1h)
+                <span class="unit-tag">mg/dL</span>
+              </label>
+              <input type="number" id="cfg-post-max" class="field-input" min="100" max="200" step="1" required>
+              <small class="field-hint">Padrão SBD 1h: 139 (normal até 139 mg/dL)</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-att-sys" class="field-label">
+                PA Atenção — Sistólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-att-sys" class="field-input" min="100" max="150" step="1" required>
+              <small class="field-hint">Padrão: 120 mmHg</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-att-dia" class="field-label">
+                PA Atenção — Diastólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-att-dia" class="field-input" min="65" max="100" step="1" required>
+              <small class="field-hint">Padrão: 80 mmHg</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-alert-sys" class="field-label">
+                PA Alerta — Sistólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-alert-sys" class="field-input" min="120" max="180" step="1" required>
+              <small class="field-hint">Padrão FEBRASGO: 140 mmHg</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-alert-dia" class="field-label">
+                PA Alerta — Diastólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-alert-dia" class="field-input" min="75" max="115" step="1" required>
+              <small class="field-hint">Padrão FEBRASGO: 90 mmHg</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-crit-sys" class="field-label">
+                PA Crítica — Sistólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-crit-sys" class="field-input" min="140" max="220" step="1" required>
+              <small class="field-hint">Padrão FEBRASGO: 160 mmHg</small>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-bp-crit-dia" class="field-label">
+                PA Crítica — Diastólica (a partir de)
+                <span class="unit-tag">mmHg</span>
+              </label>
+              <input type="number" id="cfg-bp-crit-dia" class="field-input" min="90" max="140" step="1" required>
+              <small class="field-hint">Padrão FEBRASGO: 110 mmHg</small>
+            </div>
+          </div>
+
+          <div class="form-actions" style="margin-top: 18px;">
+            <button type="submit" id="btn-save-thresholds" class="btn btn-primary">
+              Salvar Metas Clínicas
+            </button>
+            <button type="button" id="btn-reset-thresholds" class="btn btn-outline">
+              Restaurar Padrão SBD / FEBRASGO
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO (ACESSÍVEL E COMPATÍVEL COM PWA/WEBVIEW) -->
+  <div id="confirm-delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
+    <div class="modal-card">
+      <h3 id="modal-delete-title" class="card-title">Excluir registro do dia?</h3>
+      <p id="modal-delete-text" class="meta-caption">Tem certeza que deseja remover permanentemente as medições desta data?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-delete" class="btn btn-outline">Cancelar</button>
+        <button type="button" id="btn-confirm-delete" class="btn btn-danger">Excluir Registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLHA VETORIAL DE IMPRESSÃO A4 (VISÍVEL APENAS EM @media print) -->
+  <section id="print-report-sheet" class="print-only" aria-hidden="true">
+    <div class="print-header">
+      <div>
+        <h1 class="print-title">Relatório de Monitoramento Pré-Natal</h1>
+        <p class="print-subtitle">Controle Glicêmico, Pressórico e Ponderal — Protocolo SBD / FEBRASGO</p>
+      </div>
+      <div class="print-meta">
+        <p id="print-period-label">Período: --</p>
+        <p id="print-generated-at">Emitido em: --</p>
+      </div>
+    </div>
+
+    <div class="print-summary-grid" id="print-summary-grid"></div>
+
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>PA (mmHg)</th>
+          <th>Classif. PA</th>
+          <th>Peso (kg)</th>
+          <th>Jejum</th>
+          <th>Pós-Café 1h</th>
+          <th>Pós-Almoço 1h</th>
+          <th>Pós-Janta 1h</th>
+        </tr>
+      </thead>
+      <tbody id="print-table-body"></tbody>
+    </table>
+
+    <div class="print-footer">
+      <p id="print-thresholds-note">Referências adotadas: Jejum &lt; 95 mg/dL | 1h Pós-Prandial &lt; 140 mg/dL | Hipoglicemia &lt; 65 mg/dL | PA Alerta &ge; 140/90 mmHg. Valores marcados com (*) estão fora da meta clínica.</p>
+    </div>
+  </section>
+
+  <script src="./app.js"></script>
+</body>
+</html>

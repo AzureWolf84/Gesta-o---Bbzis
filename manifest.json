@@ -1,0 +1,27 @@
+{
+  "name": "GestaçãoCare — Monitoramento Pré-Natal",
+  "short_name": "GestaçãoCare",
+  "description": "Registro diário offline-first de pressão arterial, glicemia capilar e peso na gestação (diretrizes SBD e FEBRASGO).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f9",
+  "theme_color": "#0f766e",
+  "lang": "pt-BR",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f766e'/%3E%3Cpath d='M256 396s-124-76-124-174c0-44 34-78 76-78 26 0 40 14 48 28 8-14 22-28 48-28 42 0 76 34 76 78 0 98-124 174-124 174z' fill='%23ffffff'/%3E%3Cpath d='M188 232h34l18-38 28 74 20-36h36' fill='none' stroke='%230f766e' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f766e'/%3E%3Cpath d='M256 396s-124-76-124-174c0-44 34-78 76-78 26 0 40 14 48 28 8-14 22-28 48-28 42 0 76 34 76 78 0 98-124 174-124 174z' fill='%23ffffff'/%3E%3Cpath d='M188 232h34l18-38 28 74 20-36h36' fill='none' stroke='%230f766e' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
