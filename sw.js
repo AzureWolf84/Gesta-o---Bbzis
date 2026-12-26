@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gestacaocare-v3.0.0';
+const CACHE_VERSION = 'gestacaocare-v3.0.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_VERSION)
+          .filter((key) => key.startsWith('gestacaocare-') && key !== CACHE_VERSION)
           .map((oldKey) => caches.delete(oldKey))
       ))
       .then(() => self.clients.claim())
