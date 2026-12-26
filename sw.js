@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gestacaocare-v3.0.1';
+const CACHE_VERSION = 'gestacaocare-v3.0.2';
 const CORE_ASSETS = [
   './',
   './index.html',

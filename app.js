@@ -2040,11 +2040,14 @@ class GestacaoCareApp {
 
   _registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+      const register = () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
           console.warn('Falha ao registrar Service Worker:', err);
         });
-      });
+      };
+      // bootstrap() espera o banco de dados; o evento load pode já ter disparado.
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register, { once: true });
     }
   }
 }
